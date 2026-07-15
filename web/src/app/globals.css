@@ -1,10 +1,12 @@
 @import "tailwindcss";
 
-@theme inline {
+/* Default theme = dark (the night shift). Utilities like bg-panel / text-fg
+   compile to var(--color-*), so overriding those vars under [data-theme]
+   flips the whole UI at runtime. */
+@theme {
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 
-  /* Fettle palette — night-shift dark with a healthy teal accent */
   --color-ink: #05070d;
   --color-panel: #0d111c;
   --color-panel-2: #131826;
@@ -18,6 +20,21 @@
   --color-violet: #8b7bff;
 }
 
+/* Light theme — override the same tokens. */
+:root[data-theme="light"] {
+  --color-ink: #f6f8fc;
+  --color-panel: #ffffff;
+  --color-panel-2: #eef2f8;
+  --color-line: #dde3ec;
+  --color-muted: #5b6474;
+  --color-fg: #0d1420;
+  --color-teal: #0f766e;
+  --color-teal-dim: #0b5c55;
+  --color-amber: #b7791f;
+  --color-red: #d64545;
+  --color-violet: #6d5bd0;
+}
+
 html {
   scroll-behavior: smooth;
 }
@@ -29,6 +46,12 @@ body {
   color: var(--color-fg);
   font-family: var(--font-sans), system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
+}
+
+:root[data-theme="light"] body {
+  background: radial-gradient(1000px 560px at 82% -10%, rgba(15, 118, 110, 0.08), transparent 62%),
+    radial-gradient(820px 460px at 2% 2%, rgba(109, 91, 208, 0.06), transparent 58%),
+    var(--color-ink);
 }
 
 h1, h2, h3, h4 {

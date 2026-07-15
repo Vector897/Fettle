@@ -7,60 +7,46 @@ function healthColor(h: number) {
   return "var(--color-red)";
 }
 
-function Logo() {
-  return (
-    <span className="flex items-center gap-2 font-semibold tracking-tight">
-      <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden>
-        <circle cx="10" cy="10" r="9" stroke="var(--color-teal)" strokeOpacity="0.35" />
-        <path d="M10 3v14M3 10h14M5 5l10 10M15 5L5 15" stroke="var(--color-teal)" strokeWidth="1.2" strokeLinecap="round" />
-        <circle cx="10" cy="10" r="2.4" fill="var(--color-teal)" />
-      </svg>
-      Fettle
-    </span>
-  );
-}
-
-/* Hero terminal — the actual `fettle check` output, rendered from real data.
-   Authentic and technical, not the SaaS hero-metric template. */
+/* Hero terminal — the actual `fettle check` output, rendered from real data. */
 function Terminal({ diagnoses }: { diagnoses: Diagnosis[] }) {
   const sick = diagnoses.filter((d) => d.findings.length > 0).length;
   return (
-    <div className="overflow-hidden rounded-xl border border-line bg-[#080b12] font-mono text-[13px] leading-relaxed shadow-[0_1px_0_rgba(255,255,255,0.03)_inset]">
-      <div className="flex items-center gap-2 border-b border-line px-4 py-2.5">
+    <div className="overflow-hidden rounded-xl border border-line bg-[#080b12] font-mono text-[13px] leading-relaxed">
+      <div className="flex items-center gap-2 border-b border-white/10 px-4 py-2.5">
         <span className="h-2.5 w-2.5 rounded-full bg-[#ff5f57]" />
         <span className="h-2.5 w-2.5 rounded-full bg-[#febc2e]" />
         <span className="h-2.5 w-2.5 rounded-full bg-[#28c840]" />
-        <span className="ml-2 text-xs text-muted">fettle — night shift</span>
+        <span className="ml-2 text-xs text-[#8a94ab]">fettle — night shift</span>
       </div>
-      <div className="space-y-2.5 p-4">
-        <div className="text-muted">
-          <span className="text-teal">$</span> npx fettle check
+      <div className="space-y-2.5 p-4 text-[#c6cede]">
+        <div className="text-[#8a94ab]">
+          <span className="text-[#34e2c4]">$</span> npx fettle check
         </div>
         {diagnoses.map((d) => (
           <div key={d.manifest.id}>
             <div className="flex items-center gap-2">
               <span
                 className="rounded px-1.5 tabular-nums"
-                style={{ color: healthColor(d.health), background: "color-mix(in srgb, currentColor 14%, transparent)" }}
+                style={{ color: healthColor(d.health), background: "color-mix(in srgb, currentColor 16%, transparent)" }}
               >
                 {d.health}/100
               </span>
-              <span className="text-fg">{d.manifest.name}</span>
-              <span className="text-muted">{d.manifest.framework}</span>
+              <span className="text-[#e8ecf4]">{d.manifest.name}</span>
+              <span className="text-[#8a94ab]">{d.manifest.framework}</span>
             </div>
-            <div className="pl-1 text-muted tabular-nums">
+            <div className="pl-1 text-[#8a94ab] tabular-nums">
               success {Math.round(d.metrics.toolSuccessRate * 100)}% · {d.metrics.avgPromptTokens}tok · ~${d.metrics.estMonthlyCostUsd}/mo
               {d.findings[0] && (
                 <span>
                   {"  "}
-                  <span className="text-red">✖</span> {d.findings[0].title}{" "}
-                  <span className="text-teal">→ fettle {d.findings[0].capability}</span>
+                  <span className="text-[#ff6b6b]">✖</span> {d.findings[0].title}{" "}
+                  <span className="text-[#34e2c4]">→ fettle {d.findings[0].capability}</span>
                 </span>
               )}
             </div>
           </div>
         ))}
-        <div className="border-t border-line pt-2.5 text-fg">
+        <div className="border-t border-white/10 pt-2.5 text-[#e8ecf4]">
           {sick} of {diagnoses.length} agents need maintenance.
         </div>
       </div>
@@ -71,11 +57,7 @@ function Terminal({ diagnoses }: { diagnoses: Diagnosis[] }) {
 function ScenarioCard({ dx, featured }: { dx: Diagnosis; featured?: boolean }) {
   const { manifest, metrics, findings, health } = dx;
   return (
-    <div
-      className={`rounded-2xl border bg-panel p-5 transition-colors duration-300 hover:border-teal/40 ${
-        featured ? "border-red/30" : "border-line"
-      }`}
-    >
+    <div className={`rounded-2xl border bg-panel p-5 transition-colors duration-300 hover:border-teal/40 ${featured ? "border-red/30" : "border-line"}`}>
       <div className="flex items-start justify-between gap-3">
         <div>
           <div className="font-semibold text-fg">{manifest.name}</div>
@@ -85,14 +67,10 @@ function ScenarioCard({ dx, featured }: { dx: Diagnosis; featured?: boolean }) {
           {health}
         </div>
       </div>
-
-      {/* health bar */}
       <div className="mt-3 h-1 w-full overflow-hidden rounded-full bg-panel-2">
         <div className="h-full rounded-full" style={{ width: `${health}%`, background: healthColor(health) }} />
       </div>
-
       <p className="mt-4 text-sm leading-relaxed text-muted">{manifest.symptom}</p>
-
       <div className="mt-4 grid grid-cols-3 gap-3 border-t border-line pt-4 tabular-nums">
         <div>
           <div className="font-mono text-sm text-fg">{(metrics.toolSuccessRate * 100).toFixed(0)}%</div>
@@ -107,17 +85,10 @@ function ScenarioCard({ dx, featured }: { dx: Diagnosis; featured?: boolean }) {
           <div className="text-[11px] text-muted">est/mo</div>
         </div>
       </div>
-
       <div className="mt-4 flex flex-wrap gap-2">
         {findings.map((f, i) => (
-          <span
-            key={i}
-            className="inline-flex items-center gap-1.5 rounded-full border border-line px-2.5 py-1 text-[11px] text-muted"
-          >
-            <span
-              className="h-1.5 w-1.5 rounded-full"
-              style={{ background: f.severity === "critical" ? "var(--color-red)" : "var(--color-amber)" }}
-            />
+          <span key={i} className="inline-flex items-center gap-1.5 rounded-full border border-line px-2.5 py-1 text-[11px] text-muted">
+            <span className="h-1.5 w-1.5 rounded-full" style={{ background: f.severity === "critical" ? "var(--color-red)" : "var(--color-amber)" }} />
             {CAPABILITY_LABEL[f.capability]}
           </span>
         ))}
@@ -132,12 +103,11 @@ const CAPS = [
   { tag: "patch", accent: "var(--color-teal)", title: "Security patches", body: "Scans traces for prompt-injection exposure and leaked secrets, then patches the hole before it ever ships." },
 ];
 
-const STEPS: [string, string][] = [
-  ["Idle", "Agents finish work and go quiet. The night shift begins."],
-  ["Health check", "Traces are read: tool success, prompt size, latency, cost, security."],
-  ["Codex acts", "The report and repo go to Codex, which fixes, coaches, and patches."],
-  ["Benchmark gate", "Every change is proven by an eval — merged only if better, else rolled back."],
-  ["Morning report", "You wake to what got fixed, what it saved, and what needs sign-off."],
+const RUN_STEPS: [string, string, string][] = [
+  ["01", "npx fettle check", "Fettle reads each agent's traces and prints a health report — success rate, prompt size, cost, security."],
+  ["02", "npx fettle fix support-bot --dry-run", "See the exact plan Fettle would hand to Codex, without running anything."],
+  ["03", "npx fettle fix support-bot --apply", "Codex fixes a working copy; the benchmark gate verifies it; only then is it merged."],
+  ["04", "npx fettle watch", "Arm the night shift — Fettle maintains idle agents automatically, with or without you watching."],
 ];
 
 export default function Home() {
@@ -146,17 +116,6 @@ export default function Home() {
 
   return (
     <main className="mx-auto w-full max-w-6xl px-6">
-      <nav className="sticky top-0 z-10 -mx-6 flex items-center justify-between border-b border-line/60 bg-ink/70 px-6 py-4 backdrop-blur-sm">
-        <Logo />
-        <div className="flex items-center gap-6 text-sm text-muted">
-          <a href="#how" className="hidden transition-colors hover:text-fg sm:inline">How it works</a>
-          <a href="#fleet" className="hidden transition-colors hover:text-fg sm:inline">Fleet</a>
-          <Link href="/demo" className="rounded-lg bg-teal px-3 py-1.5 font-medium text-ink transition-colors hover:bg-teal-dim">
-            Live demo
-          </Link>
-        </div>
-      </nav>
-
       {/* Hero */}
       <section className="grid gap-10 py-16 md:grid-cols-[1.05fr_0.95fr] md:items-center md:py-20">
         <div className="rise">
@@ -175,9 +134,9 @@ export default function Home() {
             <Link href="/demo" className="rounded-xl bg-teal px-5 py-3 font-semibold text-ink transition-colors hover:bg-teal-dim">
               See the night shift →
             </Link>
-            <code className="rounded-xl border border-line bg-panel px-4 py-3 font-mono text-sm text-muted">
-              npx fettle check
-            </code>
+            <Link href="/download" className="rounded-xl border border-line bg-panel px-5 py-3 font-medium text-fg transition-colors hover:border-teal/40">
+              Download
+            </Link>
           </div>
         </div>
         <div className="rise d1">
@@ -185,7 +144,28 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Capabilities — editorial list, not a card grid */}
+      {/* How to run — the demo walkthrough */}
+      <section className="py-14">
+        <h2 className="text-2xl font-bold sm:text-3xl">Run it in four commands</h2>
+        <p className="mt-3 max-w-[60ch] text-muted">
+          Fettle is a real CLI, not a mockup. Point it at your agents and watch the night shift work.
+        </p>
+        <div className="mt-8 space-y-3">
+          {RUN_STEPS.map(([n, cmd, desc]) => (
+            <div key={n} className="grid items-center gap-4 rounded-2xl border border-line bg-panel p-5 md:grid-cols-[auto_minmax(0,22rem)_1fr]">
+              <div className="tabular-nums font-mono text-sm text-teal">{n}</div>
+              <code className="overflow-x-auto rounded-lg bg-panel-2 px-3 py-2 font-mono text-sm text-fg">{cmd}</code>
+              <p className="text-sm text-muted">{desc}</p>
+            </div>
+          ))}
+        </div>
+        <div className="mt-6 flex flex-wrap gap-3 text-sm">
+          <Link href="/guidelines" className="text-teal hover:underline">Full guidelines →</Link>
+          <Link href="/download" className="text-teal hover:underline">Install (Windows / Mac / Linux) →</Link>
+        </div>
+      </section>
+
+      {/* Capabilities */}
       <section className="py-14">
         <h2 className="text-2xl font-bold sm:text-3xl">One coach, three jobs.</h2>
         <p className="mt-3 max-w-[60ch] text-muted">Fettle is a maintenance engineer for your agents. Every night it does the work no one has time for.</p>
@@ -202,20 +182,6 @@ export default function Home() {
         </div>
       </section>
 
-      {/* How it works — a real ordered sequence, so the timeline earns its numbers */}
-      <section id="how" className="py-14">
-        <h2 className="text-2xl font-bold sm:text-3xl">How the night shift works</h2>
-        <ol className="mt-8 grid gap-3 md:grid-cols-5">
-          {STEPS.map(([t, b], i) => (
-            <li key={t} className="relative rounded-2xl border border-line bg-panel p-5">
-              <div className="tabular-nums font-mono text-xs text-teal">{`0${i + 1} / 05`}</div>
-              <div className="mt-2 font-semibold">{t}</div>
-              <div className="mt-1.5 text-sm leading-relaxed text-muted">{b}</div>
-            </li>
-          ))}
-        </ol>
-      </section>
-
       {/* Fleet detail */}
       <section id="fleet" className="py-14">
         <div className="flex flex-wrap items-end justify-between gap-3">
@@ -228,11 +194,6 @@ export default function Home() {
           ))}
         </div>
       </section>
-
-      <footer className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-line py-10 text-sm text-muted">
-        <span>Fettle — keep every agent in fine fettle.</span>
-        <span className="font-mono">Codex + GPT-5.6 · OpenAI Build Week 2026</span>
-      </footer>
     </main>
   );
 }

@@ -45,17 +45,8 @@ export default function Demo() {
 
   return (
     <main className="mx-auto w-full max-w-5xl px-6 pb-20">
-      <nav className="flex items-center justify-between py-6">
-        <Link href="/" className="flex items-center gap-2 font-semibold">
-          <span className="inline-block h-2.5 w-2.5 rounded-full bg-teal" /> Fettle
-        </Link>
-        <span className="rounded-full border border-line bg-panel px-3 py-1 font-mono text-xs text-muted">
-          night shift · 22:00 → 06:00
-        </span>
-      </nav>
-
       {/* Morning report header */}
-      <section className="rise rounded-2xl border border-line bg-panel p-8">
+      <section className="rise mt-10 rounded-2xl border border-line bg-panel p-8">
         <div className="text-xs uppercase tracking-[0.2em] text-teal">Morning report</div>
         <h1 className="mt-2 text-3xl font-bold">Last night Fettle serviced {diagnoses.length} agents.</h1>
         <div className="mt-6 grid gap-4 sm:grid-cols-3">
