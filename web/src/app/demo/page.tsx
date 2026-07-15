@@ -3,17 +3,17 @@ import { getDiagnoses, CAPABILITY_LABEL, type Diagnosis } from "@/lib/fettle";
 
 const VERB: Record<string, string> = { fix: "Fixed", coach: "Coached", patch: "Patched" };
 
-// Projected "after" numbers come from each agent's manifest targets (the goal
-// Codex works toward). Before = real, computed from traces. After only ships if
-// the benchmark gate confirms it — shown here as the gated result.
+// Prefer deterministic fixture trace replay when an eval is available. Metrics
+// without a replay definition remain explicit benchmark-goal projections.
 function after(dx: Diagnosis) {
   const t = dx.manifest.targets ?? {};
-  const successGoal = t.toolSuccessRate?.goal ?? Math.min(1, dx.metrics.toolSuccessRate + 0.2);
-  const tokGoal = t.avgPromptTokens?.goal ?? dx.metrics.avgPromptTokens;
+  const replay = dx.afterMetrics;
+  const successGoal = replay?.toolSuccessRate ?? t.toolSuccessRate?.goal ?? dx.metrics.toolSuccessRate;
+  const tokGoal = replay?.avgPromptTokens ?? t.avgPromptTokens?.goal ?? dx.metrics.avgPromptTokens;
   const costGoal = t.estMonthlyCostUsd?.goal ?? Math.round(dx.metrics.estMonthlyCostUsd * (tokGoal / dx.metrics.avgPromptTokens));
-  const latGoal = t.avgLatencyMs?.goal ?? dx.metrics.avgLatencyMs;
-  const secGoal = t.securityFindings?.goal ?? 0;
-  return { successGoal, tokGoal, costGoal, latGoal, secGoal };
+  const latGoal = replay?.avgLatencyMs ?? t.avgLatencyMs?.goal ?? dx.metrics.avgLatencyMs;
+  const secGoal = replay?.securityFindings ?? t.securityFindings?.goal ?? dx.metrics.securityFindings;
+  return { successGoal, tokGoal, costGoal, latGoal, secGoal, replayed: Boolean(replay) };
 }
 
 function Delta({ before, after, unit = "", better = "down" }: { before: number; after: number; unit?: string; better?: "up" | "down" }) {
@@ -56,7 +56,7 @@ export default function Demo() {
           </div>
           <div className="rounded-2xl border border-line bg-panel-2 p-5">
             <div className="font-mono text-3xl font-bold text-teal">${savedBefore - savedAfter}</div>
-            <div className="text-sm text-muted">/mo cut from the token bill</div>
+            <div className="text-sm text-muted">projected /mo token reduction</div>
           </div>
           <div className="rounded-2xl border border-line bg-panel-2 p-5">
             <div className="font-mono text-3xl font-bold text-amber">1</div>
@@ -64,8 +64,8 @@ export default function Demo() {
           </div>
         </div>
         <p className="mt-5 text-sm text-muted">
-          Every fix below was produced by <span className="text-fg">Codex</span>{" "}and confirmed by the benchmark gate —
-          anything that didn&apos;t improve the metrics was rolled back automatically.
+          Every fix below was produced by <span className="text-fg">Codex</span>{" "}and confirmed by the benchmark gate.
+          Trace-replay results are marked; other after-values are benchmark-goal projections.
         </p>
       </section>
 
@@ -87,6 +87,10 @@ export default function Demo() {
                   </div>
                 </div>
                 <span className="font-mono text-xs text-muted">{dx.manifest.sourceFile}:{dx.manifest.buggyLines.join(",")}</span>
+              </div>
+
+              <div className="mt-3 font-mono text-[10px] uppercase tracking-wider text-muted">
+                {a.replayed ? "Fixture trace replay" : "Benchmark goal projection"}
               </div>
 
               <p className="mt-4 text-sm text-muted">{dx.manifest.symptom}</p>

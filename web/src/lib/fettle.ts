@@ -11,11 +11,16 @@ export type Severity = "critical" | "warning" | "info";
 
 export interface TraceRecord {
   ok: boolean;
+  error?: string | null;
   promptTokens: number;
   completionTokens: number;
   latencyMs: number;
   retries?: number;
   security?: { type: string; detail: string } | null;
+}
+
+interface EvalSpec {
+  resolvesErrorsMatching: string[];
 }
 
 export interface Manifest {
@@ -29,6 +34,7 @@ export interface Manifest {
   sourceFile: string;
   buggyLines: number[];
   targets?: Record<string, { before?: number; goal?: number }>;
+  eval?: EvalSpec;
 }
 
 export interface Metrics {
@@ -53,6 +59,7 @@ export interface Finding {
 export interface Diagnosis {
   manifest: Manifest;
   metrics: Metrics;
+  afterMetrics?: Metrics;
   findings: Finding[];
   health: number;
 }
@@ -74,6 +81,15 @@ function demoDir(): string {
 }
 
 const avg = (n: number[]) => (n.length ? n.reduce((a, b) => a + b, 0) / n.length : 0);
+
+/** Keep fixture trace-replay semantics identical to the CLI health engine. */
+export function resolveFailures(traces: TraceRecord[], patterns: string[]): TraceRecord[] {
+  return traces.map((trace) =>
+    !trace.ok && trace.error && patterns.some((pattern) => trace.error!.includes(pattern))
+      ? { ...trace, ok: true, error: null }
+      : trace,
+  );
+}
 
 function computeMetrics(traces: TraceRecord[], policy: Policy): Metrics {
   const toolCalls = traces.length;
@@ -175,8 +191,12 @@ export function getDiagnoses(): Diagnosis[] {
       const manifest: Manifest = JSON.parse(readFileSync(join(base, "manifest.json"), "utf8"));
       const traces: TraceRecord[] = JSON.parse(readFileSync(join(base, "traces.json"), "utf8"));
       const metrics = computeMetrics(traces, policy);
+      const replayPatterns = manifest.eval?.resolvesErrorsMatching ?? [];
+      const afterMetrics = replayPatterns.length
+        ? computeMetrics(resolveFailures(traces, replayPatterns), policy)
+        : undefined;
       const findings = deriveFindings(metrics, policy);
-      return { manifest, metrics, findings, health: healthScore(metrics, findings) };
+      return { manifest, metrics, afterMetrics, findings, health: healthScore(metrics, findings) };
     })
     .sort((a, b) => a.health - b.health);
 }
