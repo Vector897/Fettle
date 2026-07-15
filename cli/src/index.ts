@@ -17,7 +17,13 @@ import { diagnose, computeMetrics, resolveFailures } from "./core/health.js";
 import type { TraceRecord } from "./core/types.js";
 import { renderDiagnosis, banner } from "./core/render.js";
 import { runCodex } from "./core/codex.js";
-import { copyAgent, discard, applyBack, unifiedDiff } from "./core/workspace.js";
+import {
+  copyAgent,
+  discard,
+  applyBack,
+  cleanTransientArtifacts,
+  unifiedDiff,
+} from "./core/workspace.js";
 import { runGate } from "./core/benchmark.js";
 import type { Capability, Diagnosis } from "./core/types.js";
 
@@ -92,6 +98,7 @@ function runCapability(id: string, cap: Capability, opts: CapOpts) {
     if (res.sessionId) {
       console.log(pc.cyan(`Codex Session ID: ${res.sessionId}`) + pc.dim("  ← add this to README"));
     }
+    cleanTransientArtifacts(workDir);
     const diff = unifiedDiff(repoDir, workDir);
     if (diff.trim()) {
       console.log(pc.bold("\nDiff Codex produced:"));

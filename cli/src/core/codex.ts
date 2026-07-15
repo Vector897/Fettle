@@ -18,22 +18,27 @@ import { tmpdir } from "node:os";
 import { readFileSync } from "node:fs";
 import type { Capability, Diagnosis } from "./types.js";
 
-/** Resolve the codex binary: PATH first, then the known Windows/macOS install spots. */
+function canRunCodex(bin: string): boolean {
+  if (!bin || !existsSync(bin)) return false;
+  const probe = spawnSync(bin, ["--version"], { encoding: "utf8" });
+  return !probe.error && probe.status === 0;
+}
+
+/** Resolve the first runnable Codex binary from PATH and known install spots. */
 export function resolveCodex(): string | null {
   const onPath = spawnSync(process.platform === "win32" ? "where" : "which", ["codex"], {
     encoding: "utf8",
   });
-  if (onPath.status === 0 && onPath.stdout.trim()) {
-    return onPath.stdout.split(/\r?\n/)[0].trim();
-  }
+  const pathCandidates = onPath.status === 0 ? onPath.stdout.split(/\r?\n/).filter(Boolean) : [];
   const candidates = [
+    ...pathCandidates,
     join(process.env.LOCALAPPDATA ?? "", "Programs", "OpenAI", "Codex", "bin", "codex.exe"),
     join(homedir(), ".codex", ".sandbox-bin", "codex.exe"),
     join(homedir(), ".local", "bin", "codex"),
     "/usr/local/bin/codex",
     "/opt/homebrew/bin/codex",
   ];
-  return candidates.find((p) => p && existsSync(p)) ?? null;
+  return candidates.find(canRunCodex) ?? null;
 }
 
 export function codexAvailable(): boolean {
@@ -51,6 +56,14 @@ const VERB: Record<Capability, string> = {
 export function buildCodexPrompt(dx: Diagnosis, capability: Capability): string {
   const { manifest, metrics, findings } = dx;
   const findingLines = findings.map((f) => `- [${f.severity}] ${f.title}: ${f.detail}`).join("\n");
+  const gateLines = [
+    ...(manifest.verify?.mustContain ?? []).map(
+      (needle) => `- ${manifest.verify!.file} must contain ${JSON.stringify(needle)}`,
+    ),
+    ...(manifest.verify?.mustNotContain ?? []).map(
+      (needle) => `- ${manifest.verify!.file} must not contain ${JSON.stringify(needle)}`,
+    ),
+  ].join("\n");
   return [
     `You are Fettle, a maintenance engineer for AI agents. ${VERB[capability]} in the code in this directory.`,
     ``,
@@ -64,6 +77,9 @@ export function buildCodexPrompt(dx: Diagnosis, capability: Capability): string 
     ``,
     `Findings:`,
     findingLines || "- (none)",
+    ``,
+    `Acceptance criteria (the benchmark gate will enforce these exact checks):`,
+    gateLines || "- Produce a meaningful source diff that resolves the finding.",
     ``,
     `Rules:`,
     `1. Edit the file(s) in place to resolve the finding. Make the smallest change that works.`,

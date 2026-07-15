@@ -2,7 +2,7 @@
 // Fettle never lets Codex touch the original agent directly: it works on a
 // throwaway copy, and only after the benchmark gate passes does `--apply`
 // copy the change back. This is what makes every fix rollback-safe.
-import { cpSync, mkdtempSync, rmSync } from "node:fs";
+import { cpSync, mkdtempSync, readdirSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { spawnSync } from "node:child_process";
@@ -18,6 +18,22 @@ export function discard(dir: string): void {
     rmSync(dir, { recursive: true, force: true });
   } catch {
     /* best effort */
+  }
+}
+
+/** Remove interpreter/test caches that Codex may create while validating a fix. */
+export function cleanTransientArtifacts(dir: string): void {
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const path = join(dir, entry.name);
+    if (entry.isDirectory()) {
+      if (entry.name === "__pycache__" || entry.name === ".pytest_cache") {
+        rmSync(path, { recursive: true, force: true });
+      } else {
+        cleanTransientArtifacts(path);
+      }
+    } else if (/\.(?:pyc|pyo)$/.test(entry.name)) {
+      rmSync(path, { force: true });
+    }
   }
 }
 
