@@ -22,9 +22,9 @@ Traditional software has CI/CD, Dependabot, health checks, and alerts to catch t
 Fettle is the **AgentOps night shift**. When your agents go idle, it takes over:
 
 1. **Health check** — reads each agent's traces and computes tool-success rate, prompt size, latency, cost, and error rate; flags what's wrong.
-2. **Diagnose & fix with Codex** — hands the health report and the agent's source to **Codex**, which reads the code like an engineer, locates the problem, and **opens a fix PR** (updates stale tool schemas, trims bloated prompts, repairs failing calls).
-3. **Benchmark gate** — nothing ships blindly: an eval runs before/after and the fix is **merged only if metrics improve, otherwise rolled back**.
-4. **Morning report** — **GPT-5.6** writes a plain-language summary: what got fixed overnight, how much was saved, and what needs your sign-off.
+2. **Diagnose & fix with Codex** — hands the health report and a throwaway copy of the agent source to **Codex (GPT-5.6)**, which locates the problem and produces a concrete diff.
+3. **Benchmark gate** — nothing ships blindly: machine-checkable acceptance criteria run against the working copy. The fix is copied back only after the gate passes and the operator supplies `--apply`; otherwise the original stays untouched.
+4. **Morning report** — serves a dashboard of the night's repairs, trace-replay results, projected savings, and changes awaiting sign-off.
 
 You wake up and last night's work is already done.
 
@@ -46,26 +46,30 @@ OpenAI's own Frontier platform proved that self-improving agents (evaluate → o
 
 ## Quickstart
 
-> ⚠️ Work in progress during Build Week (2026-07-15 → 07-21). Steps below are filled in as the code lands.
-
 ```bash
 git clone https://github.com/Vector897/Fettle.git
-cd Fettle
-cp .env.example .env      # add OPENAI_API_KEY, configure Codex CLI
+cd Fettle/cli
 npm install
-npm run db:setup          # seed the demo agents (incl. one deliberately "sick")
+npx tsx src/index.ts check
+npx tsx src/index.ts fix support-bot
+```
+
+The repair command edits a throwaway working copy, prints the Codex diff and Session ID, and runs the benchmark gate. Add `--apply` only when you want a passing change copied back to the demo agent. On Windows systems where local security software blocks the Codex sandbox, `--bypass-sandbox` is available; Fettle still scopes the run to its temporary copy.
+
+Run the dashboard separately:
+
+```bash
+cd ../web
+npm install
 npm run dev               # open http://localhost:3000
 ```
 
-Then open the dashboard and click **Run Night Shift** to watch Fettle health-check, fix, benchmark, and report on the demo agents.
-
 ## Tech stack
 
-- **Next.js + TypeScript** (full-stack, API routes)
-- **Codex CLI** — the repair engine that reads and edits agent code
-- **GPT-5.6** (OpenAI SDK) — health reasoning and morning-report generation
-- **SQLite + Prisma** — agent registry, traces, report history
-- Deployed on **Vercel**
+- **TypeScript CLI** — health metrics, trace fixtures, working-copy isolation, diffs, and benchmark gates
+- **Codex CLI running GPT-5.6** — the repair engine that reads and edits agent code
+- **Next.js 16 + React 19 + Tailwind CSS 4** — the static morning-report dashboard
+- Deployment target: **Vercel**
 
 ---
 
@@ -101,4 +105,4 @@ The checked-in `.vercelignore` keeps local governance notes and environment file
 
 ## License
 
-_TODO (e.g. MIT)_ — see `LICENSE`.
+MIT — see `LICENSE`.
