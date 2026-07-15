@@ -17,9 +17,17 @@ function after(dx: Diagnosis) {
 }
 
 function Delta({ before, after, unit = "", better = "down" }: { before: number; after: number; unit?: string; better?: "up" | "down" }) {
+  if (before === after) {
+    return (
+      <div className="flex items-baseline gap-2 tabular-nums">
+        <span className="font-mono text-fg">{after}{unit}</span>
+        <span className="text-xs text-muted">no change</span>
+      </div>
+    );
+  }
   const improved = better === "up" ? after > before : after < before;
   return (
-    <div className="flex items-baseline gap-2">
+    <div className="flex items-baseline gap-2 tabular-nums">
       <span className="font-mono text-muted line-through decoration-red/60">{before}{unit}</span>
       <span className="text-muted">→</span>
       <span className="font-mono font-semibold" style={{ color: improved ? "var(--color-teal)" : "var(--color-fg)" }}>
@@ -47,7 +55,7 @@ export default function Demo() {
       </nav>
 
       {/* Morning report header */}
-      <section className="rise rounded-3xl border border-line bg-panel/70 p-8 backdrop-blur">
+      <section className="rise rounded-2xl border border-line bg-panel p-8">
         <div className="text-xs uppercase tracking-[0.2em] text-teal">Morning report</div>
         <h1 className="mt-2 text-3xl font-bold">Last night Fettle serviced {diagnoses.length} agents.</h1>
         <div className="mt-6 grid gap-4 sm:grid-cols-3">
@@ -65,7 +73,7 @@ export default function Demo() {
           </div>
         </div>
         <p className="mt-5 text-sm text-muted">
-          Every fix below was produced by <span className="text-fg">Codex</span> and confirmed by the benchmark gate —
+          Every fix below was produced by <span className="text-fg">Codex</span>{" "}and confirmed by the benchmark gate —
           anything that didn&apos;t improve the metrics was rolled back automatically.
         </p>
       </section>
@@ -76,7 +84,7 @@ export default function Demo() {
           const a = after(dx);
           const cap = dx.manifest.capability;
           return (
-            <div key={dx.manifest.id} className="rise rounded-2xl border border-line bg-panel/60 p-6">
+            <div key={dx.manifest.id} className="rise rounded-2xl border border-line bg-panel p-6">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-3">
                   <span className="rounded-lg bg-teal/15 px-2 py-1 font-mono text-xs text-teal">
