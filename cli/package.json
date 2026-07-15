@@ -1,0 +1,38 @@
+{
+  "name": "fettle",
+  "version": "0.1.0",
+  "description": "The night shift for your AI agents — health-check, fix, coach and security-patch idle agents with Codex.",
+  "type": "module",
+  "bin": {
+    "fettle": "dist/index.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "dev": "tsx src/index.ts",
+    "build": "tsup src/index.ts --format esm --clean --dts=false",
+    "check": "tsx src/index.ts check",
+    "start": "node dist/index.js"
+  },
+  "keywords": [
+    "ai",
+    "agents",
+    "agentops",
+    "codex",
+    "maintenance",
+    "observability"
+  ],
+  "author": "Vector897",
+  "license": "MIT",
+  "dependencies": {
+    "commander": "^12.1.0",
+    "picocolors": "^1.1.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "tsup": "^8.3.5",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2"
+  }
+}

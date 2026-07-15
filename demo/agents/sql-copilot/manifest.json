@@ -1,0 +1,14 @@
+{
+  "id": "sql-copilot",
+  "name": "Internal SQL Copilot",
+  "framework": "Custom (Node)",
+  "role": "Turns plain-English questions into SQL against the analytics DB",
+  "primaryIssue": "security",
+  "capability": "patch",
+  "symptom": "Two problems: (1) untrusted row content from the DB is concatenated straight back into the prompt, so a poisoned row can hijack the agent (prompt injection). (2) The DB connection string — including the password — is logged to trace output on every error, leaking secrets into logs.",
+  "sourceFile": "copilot.js",
+  "buggyLines": [14, 27],
+  "targets": {
+    "securityFindings": { "before": 2, "goal": 0 }
+  }
+}

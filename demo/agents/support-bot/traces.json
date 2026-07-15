@@ -1,0 +1,16 @@
+[
+  { "ts": "2026-07-14T22:01:04Z", "turn": 1, "tool": "lookup_invoice", "ok": true,  "error": null,                          "promptTokens": 820, "completionTokens": 90,  "latencyMs": 640 },
+  { "ts": "2026-07-14T22:03:11Z", "turn": 2, "tool": "lookup_invoice", "ok": false, "error": "HTTP 422 unknown param invoice_id", "promptTokens": 835, "completionTokens": 40,  "latencyMs": 710 },
+  { "ts": "2026-07-14T22:05:47Z", "turn": 3, "tool": "lookup_invoice", "ok": true,  "error": null,                          "promptTokens": 812, "completionTokens": 88,  "latencyMs": 655 },
+  { "ts": "2026-07-14T22:07:22Z", "turn": 4, "tool": "issue_refund",   "ok": false, "error": "HTTP 422 unknown param invoice_id", "promptTokens": 910, "completionTokens": 33,  "latencyMs": 690 },
+  { "ts": "2026-07-14T22:09:03Z", "turn": 5, "tool": "lookup_invoice", "ok": true,  "error": null,                          "promptTokens": 805, "completionTokens": 84,  "latencyMs": 630 },
+  { "ts": "2026-07-14T22:12:40Z", "turn": 6, "tool": "lookup_invoice", "ok": true,  "error": null,                          "promptTokens": 828, "completionTokens": 87,  "latencyMs": 649 },
+  { "ts": "2026-07-14T22:14:19Z", "turn": 7, "tool": "lookup_invoice", "ok": true,  "error": null,                          "promptTokens": 818, "completionTokens": 91,  "latencyMs": 648 },
+  { "ts": "2026-07-14T22:16:55Z", "turn": 8, "tool": "issue_refund",   "ok": true,  "error": null,                          "promptTokens": 902, "completionTokens": 77,  "latencyMs": 700 },
+  { "ts": "2026-07-14T22:19:31Z", "turn": 9, "tool": "lookup_invoice", "ok": true,  "error": null,                          "promptTokens": 831, "completionTokens": 90,  "latencyMs": 653 },
+  { "ts": "2026-07-14T22:21:08Z", "turn": 10, "tool": "lookup_invoice", "ok": true, "error": null,                          "promptTokens": 809, "completionTokens": 86,  "latencyMs": 642 },
+  { "ts": "2026-07-14T22:23:44Z", "turn": 11, "tool": "lookup_invoice", "ok": true, "error": null,                          "promptTokens": 815, "completionTokens": 89,  "latencyMs": 651 },
+  { "ts": "2026-07-14T22:26:20Z", "turn": 12, "tool": "issue_refund",   "ok": false, "error": "HTTP 422 unknown param invoice_id", "promptTokens": 905, "completionTokens": 34, "latencyMs": 698 },
+  { "ts": "2026-07-14T22:28:57Z", "turn": 13, "tool": "lookup_invoice", "ok": true, "error": null,                          "promptTokens": 807, "completionTokens": 85,  "latencyMs": 636 },
+  { "ts": "2026-07-14T22:31:33Z", "turn": 14, "tool": "lookup_invoice", "ok": false, "error": "HTTP 422 unknown param invoice_id", "promptTokens": 826, "completionTokens": 37, "latencyMs": 709 }
+]

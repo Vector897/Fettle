@@ -1,0 +1,10 @@
+[
+  { "ts": "2026-07-14T22:02:10Z", "turn": 1, "tool": "web_fetch", "ok": true, "error": null, "promptTokens": 3180, "completionTokens": 420, "latencyMs": 2100 },
+  { "ts": "2026-07-14T22:05:40Z", "turn": 2, "tool": "web_fetch", "ok": true, "error": null, "promptTokens": 3240, "completionTokens": 405, "latencyMs": 2210 },
+  { "ts": "2026-07-14T22:09:12Z", "turn": 3, "tool": "summarize",  "ok": true, "error": null, "promptTokens": 3305, "completionTokens": 610, "latencyMs": 2600 },
+  { "ts": "2026-07-14T22:12:44Z", "turn": 4, "tool": "web_fetch", "ok": true, "error": null, "promptTokens": 3150, "completionTokens": 398, "latencyMs": 2050 },
+  { "ts": "2026-07-14T22:16:03Z", "turn": 5, "tool": "web_fetch", "ok": true, "error": null, "promptTokens": 3220, "completionTokens": 412, "latencyMs": 2180 },
+  { "ts": "2026-07-14T22:19:38Z", "turn": 6, "tool": "summarize",  "ok": true, "error": null, "promptTokens": 3290, "completionTokens": 588, "latencyMs": 2540 },
+  { "ts": "2026-07-14T22:23:05Z", "turn": 7, "tool": "web_fetch", "ok": true, "error": null, "promptTokens": 3165, "completionTokens": 401, "latencyMs": 2090 },
+  { "ts": "2026-07-14T22:26:41Z", "turn": 8, "tool": "summarize",  "ok": true, "error": null, "promptTokens": 3270, "completionTokens": 605, "latencyMs": 2580 }
+]

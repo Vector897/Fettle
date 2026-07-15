@@ -1,0 +1,15 @@
+{
+  "id": "research-agent",
+  "name": "Market Research Assistant",
+  "framework": "OpenAI Agents SDK",
+  "role": "Summarises competitor news into a daily brief",
+  "primaryIssue": "cost",
+  "capability": "coach",
+  "symptom": "The system prompt has been appended to for months and is now ~3,200 tokens of stale examples and contradictory rules. Every call pays for it, and token cost has roughly doubled with no quality gain. The workflow also re-fetches the same sources every run instead of caching.",
+  "sourceFile": "agent.ts",
+  "buggyLines": [8, 42],
+  "targets": {
+    "avgPromptTokens": { "before": 3210, "goal": 1400 },
+    "estMonthlyCostUsd": { "before": 612, "goal": 270 }
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "id": "ops-scheduler",
+  "name": "Ops Scheduler Agent",
+  "framework": "LangGraph",
+  "role": "Schedules and retries background jobs for the ops team",
+  "primaryIssue": "reliability",
+  "capability": "fix",
+  "symptom": "A missing backoff cap means that when a job fails, the agent retries in a tight loop — up to 11 times in one turn — inflating latency and token spend. Planning has degraded: average steps-per-task climbed from 3 to 7 with no better outcomes.",
+  "sourceFile": "scheduler.py",
+  "buggyLines": [19, 26],
+  "targets": {
+    "avgLatencyMs": { "before": 5200, "goal": 1800 },
+    "maxRetriesPerTurn": { "before": 11, "goal": 3 }
+  }
+}

@@ -1,0 +1,8 @@
+[
+  { "ts": "2026-07-14T22:00:30Z", "turn": 1, "tool": "enqueue_job", "ok": true,  "error": null,            "promptTokens": 640, "completionTokens": 70, "latencyMs": 1600, "retries": 0 },
+  { "ts": "2026-07-14T22:02:15Z", "turn": 2, "tool": "run_job",     "ok": false, "error": "timeout",        "promptTokens": 660, "completionTokens": 40, "latencyMs": 9800, "retries": 11 },
+  { "ts": "2026-07-14T22:05:50Z", "turn": 3, "tool": "run_job",     "ok": true,  "error": null,            "promptTokens": 655, "completionTokens": 72, "latencyMs": 1700, "retries": 1 },
+  { "ts": "2026-07-14T22:08:20Z", "turn": 4, "tool": "run_job",     "ok": false, "error": "5xx upstream",   "promptTokens": 670, "completionTokens": 38, "latencyMs": 8600, "retries": 9 },
+  { "ts": "2026-07-14T22:12:05Z", "turn": 5, "tool": "run_job",     "ok": true,  "error": null,            "promptTokens": 648, "completionTokens": 69, "latencyMs": 1650, "retries": 0 },
+  { "ts": "2026-07-14T22:15:40Z", "turn": 6, "tool": "run_job",     "ok": true,  "error": null,            "promptTokens": 652, "completionTokens": 71, "latencyMs": 1720, "retries": 2 }
+]

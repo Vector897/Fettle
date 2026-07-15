@@ -1,0 +1,14 @@
+{
+  "id": "support-bot",
+  "name": "Acme Support Bot",
+  "framework": "LangChain",
+  "role": "Customer-support agent that answers billing questions",
+  "primaryIssue": "bug",
+  "capability": "fix",
+  "symptom": "The `lookup_invoice` tool started failing on ~30% of calls after the billing API renamed `invoice_id` to `invoiceId`. The tool schema was never updated, so the agent sends the wrong field and gets 422s.",
+  "sourceFile": "agent.py",
+  "buggyLines": [23, 31],
+  "targets": {
+    "toolSuccessRate": { "before": 0.71, "goal": 0.95 }
+  }
+}

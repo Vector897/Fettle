@@ -1,0 +1,17 @@
+{
+  "_comment": "Shared Fettle health policy — read by both the CLI engine and the web demo so thresholds never drift.",
+  "pricing": {
+    "model": "gpt-5.6",
+    "inputPerMTokensUsd": 2.5,
+    "outputPerMTokensUsd": 10.0,
+    "assumedMonthlyCalls": 30000
+  },
+  "thresholds": {
+    "toolSuccessRate": { "warn": 0.9, "critical": 0.8 },
+    "avgPromptTokens": { "warn": 2000, "critical": 3000 },
+    "avgLatencyMs": { "warn": 3000, "critical": 6000 },
+    "errorRate": { "warn": 0.1, "critical": 0.25 },
+    "maxRetriesPerTurn": { "warn": 3, "critical": 6 },
+    "securityFindings": { "warn": 1, "critical": 1 }
+  }
+}

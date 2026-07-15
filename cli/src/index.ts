@@ -1,0 +1,120 @@
+#!/usr/bin/env node
+// Fettle CLI — the night shift for your AI agents.
+//
+//   fettle check            health-check every agent
+//   fettle fix   <id>       repair bugs with Codex
+//   fettle coach <id>       explain a better workflow and apply the trim
+//   fettle patch <id>       close security holes
+//   fettle watch            run automatically when agents go idle
+//
+// Manual (a human runs a command) OR automatic (`watch` runs the night shift
+// on a schedule, with or without the agent knowing).
+
+import { Command } from "commander";
+import pc from "picocolors";
+import { loadPolicy, loadScenarios, findDemoDir } from "./core/loader.js";
+import { diagnose } from "./core/health.js";
+import { renderDiagnosis, banner } from "./core/render.js";
+import { runCodex } from "./core/codex.js";
+import type { Capability, Diagnosis } from "./core/types.js";
+
+function allDiagnoses(): Diagnosis[] {
+  const demo = findDemoDir();
+  const policy = loadPolicy(demo);
+  return loadScenarios(demo).map((s) => diagnose(s.manifest, s.traces, policy));
+}
+
+function findOne(id: string): { dx: Diagnosis; repoDir: string } {
+  const demo = findDemoDir();
+  const policy = loadPolicy(demo);
+  const scn = loadScenarios(demo).find((s) => s.manifest.id === id);
+  if (!scn) {
+    console.error(pc.red(`No agent with id "${id}".`));
+    console.error(pc.dim(`Known agents: ${loadScenarios(demo).map((s) => s.manifest.id).join(", ")}`));
+    process.exit(1);
+  }
+  return { dx: diagnose(scn.manifest, scn.traces, policy), repoDir: scn.dir };
+}
+
+function runCapability(id: string, cap: Capability, dryRun: boolean) {
+  const { dx, repoDir } = findOne(id);
+  process.stdout.write("\n" + renderDiagnosis(dx) + "\n\n");
+  const relevant = dx.findings.filter((f) => f.capability === cap);
+  if (relevant.length === 0) {
+    console.log(pc.green(`Nothing for \`${cap}\` to do on ${dx.manifest.name}.`));
+    return;
+  }
+  const res = runCodex(dx, cap, { dryRun, repoDir });
+  console.log(pc.bold(`Codex plan (${cap}):`));
+  console.log(pc.dim("────────────────────────────────────────"));
+  console.log(res.output ?? res.prompt);
+  console.log(pc.dim("────────────────────────────────────────"));
+  console.log(res.ran ? pc.green(res.note) : pc.yellow(res.note));
+}
+
+const program = new Command();
+program
+  .name("fettle")
+  .description("The night shift for your AI agents — health-check, fix, coach and security-patch idle agents with Codex.")
+  .version("0.1.0");
+
+program
+  .command("check")
+  .description("Health-check every agent and list what needs attention")
+  .action(() => {
+    process.stdout.write("\n" + banner() + "\n");
+    const dxs = allDiagnoses().sort((a, b) => a.health - b.health);
+    for (const dx of dxs) process.stdout.write(renderDiagnosis(dx) + "\n\n");
+    const sick = dxs.filter((d) => d.findings.length > 0).length;
+    console.log(
+      sick === 0
+        ? pc.green("All agents healthy.")
+        : pc.bold(`${sick} of ${dxs.length} agents need maintenance. Run `) +
+            pc.cyan("fettle fix|coach|patch <id>") +
+            pc.bold(" to act."),
+    );
+  });
+
+program
+  .command("fix")
+  .argument("<id>", "agent id")
+  .option("--dry-run", "show the plan without applying", false)
+  .description("Repair bugs with Codex (stale schemas, broken calls, retry storms)")
+  .action((id, opts) => runCapability(id, "fix", opts.dryRun));
+
+program
+  .command("coach")
+  .argument("<id>", "agent id")
+  .option("--dry-run", "show the plan without applying", false)
+  .description("Explain a better professional workflow and apply the trim")
+  .action((id, opts) => runCapability(id, "coach", opts.dryRun));
+
+program
+  .command("patch")
+  .argument("<id>", "agent id")
+  .option("--dry-run", "show the plan without applying", false)
+  .description("Close security holes (prompt injection, secret leakage)")
+  .action((id, opts) => runCapability(id, "patch", opts.dryRun));
+
+program
+  .command("watch")
+  .option("--interval <minutes>", "how often to run the night shift", "60")
+  .description("Run automatically when agents go idle (the night shift)")
+  .action((opts) => {
+    const mins = Number(opts.interval) || 60;
+    console.log(banner());
+    console.log(pc.dim(`Night shift armed. Every ${mins} min Fettle will health-check idle agents.`));
+    const tick = () => {
+      const dxs = allDiagnoses();
+      const sick = dxs.filter((d) => d.findings.length > 0);
+      const stamp = new Date().toISOString();
+      console.log(
+        `${pc.dim(stamp)}  checked ${dxs.length} agents · ` +
+          (sick.length ? pc.yellow(`${sick.length} need work`) : pc.green("all healthy")),
+      );
+    };
+    tick();
+    setInterval(tick, mins * 60_000);
+  });
+
+program.parseAsync();
