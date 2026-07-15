@@ -14,9 +14,9 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Fettle — the guardian process for every AI agent",
+  title: "Fettle — the night shift for your AI agents",
   description:
-    "Fettle is lifecycle infrastructure for AI agents: it uses Codex to diagnose, fix, coach, and harden every agent you run, benchmark-gating every change so nothing silently degrades.",
+    "While you sleep, Fettle uses Codex to health-check every AI agent you run, fixes what's degrading, benchmark-gates every change, and hands you a morning report.",
 };
 
 // Runs before paint: apply the saved theme so there's no flash.

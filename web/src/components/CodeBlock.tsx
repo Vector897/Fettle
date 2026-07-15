@@ -15,8 +15,8 @@ export default function CodeBlock({ children }: { children: string }) {
 
   return (
     <div className="group relative min-w-0">
-      <pre className="max-w-full overflow-x-auto rounded-lg bg-panel-2 py-3 pl-4 pr-12 font-mono text-sm text-fg">
-        <code className="whitespace-pre">{children}</code>
+      <pre className="max-w-full whitespace-pre-wrap [overflow-wrap:anywhere] rounded-lg bg-panel-2 py-3 pl-4 pr-12 font-mono text-sm leading-relaxed text-fg">
+        <code>{children}</code>
       </pre>
       <button
         onClick={copy}

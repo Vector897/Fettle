@@ -26,8 +26,7 @@ const FORMS = [
 
 const PLATFORMS: [string, string][] = [
   ["Windows", 'powershell -ExecutionPolicy ByPass -c "irm https://chatgpt.com/codex/install.ps1 | iex"'],
-  ["macOS", "curl -fsSL https://chatgpt.com/codex/install.sh | sh"],
-  ["Linux", "curl -fsSL https://chatgpt.com/codex/install.sh | sh"],
+  ["macOS / Linux", "curl -fsSL https://chatgpt.com/codex/install.sh | sh"],
 ];
 
 export default function Download() {
@@ -44,10 +43,10 @@ export default function Download() {
         <p className="mt-2 max-w-[65ch] text-muted">
           Fettle drives OpenAI Codex to do the fixing. Install it, then sign in with your ChatGPT plan or an API key.
         </p>
-        <div className="mt-5 grid gap-4 md:grid-cols-3">
+        <div className="mt-5 grid gap-4 sm:grid-cols-2">
           {PLATFORMS.map(([os, cmd]) => (
             <div key={os} className="min-w-0 rounded-2xl border border-line bg-panel p-5">
-              <div className="mb-3 font-semibold">{os}</div>
+              <div className="mb-3 text-xl font-bold">{os}</div>
               <CodeBlock>{cmd}</CodeBlock>
             </div>
           ))}

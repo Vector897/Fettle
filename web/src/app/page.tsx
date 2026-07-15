@@ -17,7 +17,7 @@ function Terminal({ diagnoses }: { diagnoses: Diagnosis[] }) {
         <span className="h-2.5 w-2.5 rounded-full bg-[#ff5f57]" />
         <span className="h-2.5 w-2.5 rounded-full bg-[#febc2e]" />
         <span className="h-2.5 w-2.5 rounded-full bg-[#28c840]" />
-        <span className="ml-2 text-xs text-[#8a94ab]">fettle — guardian</span>
+        <span className="ml-2 text-xs text-[#8a94ab]">fettle — night shift</span>
       </div>
       <div className="space-y-2.5 p-4 text-[#c6cede]">
         <div className="text-[#8a94ab]">
@@ -108,7 +108,7 @@ const RUN_STEPS: [string, string, string][] = [
   ["01", "npx fettle check", "Fettle reads each agent's traces and prints a health report — success rate, prompt size, cost, security."],
   ["02", "npx fettle fix support-bot --dry-run", "See the exact plan Fettle would hand to Codex, without running anything."],
   ["03", "npx fettle fix support-bot --apply", "Codex fixes a working copy; the benchmark gate verifies it; only then is it merged."],
-  ["04", "npx fettle watch", "Arm the guardian — Fettle maintains idle agents automatically, with or without you watching."],
+  ["04", "npx fettle watch", "Arm the night shift — Fettle maintains idle agents automatically, with or without you watching."],
 ];
 
 export default function Home() {
@@ -124,17 +124,16 @@ export default function Home() {
             <span className="h-1.5 w-1.5 rounded-full bg-teal pulse-dot" /> Agent lifecycle infrastructure
           </div>
           <h1 className="max-w-xl text-[clamp(2.25rem,5vw,3.5rem)] font-bold leading-[1.05]">
-            The guardian process for <span className="text-teal">every AI agent</span>.
+            The night shift for your <span className="text-teal">AI agents</span>.
           </h1>
           <p className="mt-6 max-w-[62ch] text-lg leading-relaxed text-muted">
-            Agents rot silently — tools break, prompts bloat, bills creep. Fettle is the infrastructure that runs in the
-            background and keeps every agent you ship healthy for its whole life: it uses{" "}
-            <span className="text-fg">Codex</span>{" "}to diagnose, fix, coach, and harden each one, benchmark-gating every
-            change so nothing ever silently degrades.
+            Teams ship agents, then they rot silently — tools break, prompts bloat, bills creep. While you sleep, Fettle
+            uses <span className="text-fg">Codex</span>{" "}to health-check every agent, fix what&apos;s degrading,
+            benchmark-gate the change, and hand you a morning report.
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-3">
             <Link href="/demo" className="rounded-xl bg-teal px-5 py-3 font-semibold text-ink transition-colors hover:bg-teal-dim">
-              See it in action →
+              See the night shift →
             </Link>
             <Link href="/download" className="rounded-xl border border-line bg-panel px-5 py-3 font-medium text-fg transition-colors hover:border-teal/40">
               Download
@@ -150,7 +149,7 @@ export default function Home() {
       <section className="py-14">
         <h2 className="text-2xl font-bold sm:text-3xl">Run it in four commands</h2>
         <p className="mt-3 max-w-[60ch] text-muted">
-          Fettle is a real CLI, not a mockup. Point it at your agents and watch the guardian work.
+          Fettle is a real CLI, not a mockup. Point it at your agents and watch the night shift work.
         </p>
         <div className="mt-8 space-y-3">
           {RUN_STEPS.map(([n, cmd, desc]) => (
