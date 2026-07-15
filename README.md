@@ -88,6 +88,17 @@ All runs above were executed through Fettle against throwaway working copies. Th
 - 📺 Demo video (<3 min): _TODO YouTube link_
 - 🖼️ Screenshots: _TODO_
 
+## Deploying the web dashboard
+
+Import this repository into Vercel with these project settings:
+
+- **Framework Preset:** Next.js
+- **Root Directory:** `web`
+- **Include source files outside of the Root Directory:** enabled (the static dashboard reads `demo/` during the build)
+- **Build / Install / Output settings:** use the detected Next.js defaults
+
+The checked-in `.vercelignore` keeps local governance notes and environment files out of deployment uploads.
+
 ## License
 
 _TODO (e.g. MIT)_ — see `LICENSE`.

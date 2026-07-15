@@ -1,0 +1,14 @@
+# Local governance and private working material — never upload to Vercel.
+**/AGENTS.md
+/claude.md
+/会话交接/
+/项目生命周期维护规则/
+/策略与构思/
+/素材/
+/.claude/
+/_local/
+
+# Secrets and local environment overrides.
+.env
+.env.*
+!.env.example
