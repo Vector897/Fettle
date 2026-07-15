@@ -16,6 +16,8 @@ import { loadPolicy, loadScenarios, findDemoDir } from "./core/loader.js";
 import { diagnose } from "./core/health.js";
 import { renderDiagnosis, banner } from "./core/render.js";
 import { runCodex } from "./core/codex.js";
+import { copyAgent, discard, applyBack, unifiedDiff } from "./core/workspace.js";
+import { runGate } from "./core/benchmark.js";
 import type { Capability, Diagnosis } from "./core/types.js";
 
 function allDiagnoses(): Diagnosis[] {
@@ -36,20 +38,74 @@ function findOne(id: string): { dx: Diagnosis; repoDir: string } {
   return { dx: diagnose(scn.manifest, scn.traces, policy), repoDir: scn.dir };
 }
 
-function runCapability(id: string, cap: Capability, dryRun: boolean) {
+interface CapOpts {
+  dryRun?: boolean;
+  apply?: boolean;
+  bypassSandbox?: boolean;
+}
+
+function runCapability(id: string, cap: Capability, opts: CapOpts) {
   const { dx, repoDir } = findOne(id);
   process.stdout.write("\n" + renderDiagnosis(dx) + "\n\n");
-  const relevant = dx.findings.filter((f) => f.capability === cap);
-  if (relevant.length === 0) {
-    console.log(pc.green(`Nothing for \`${cap}\` to do on ${dx.manifest.name}.`));
+
+  const rule = pc.dim("────────────────────────────────────────");
+
+  // Dry run: just show the plan Fettle would hand to Codex.
+  if (opts.dryRun) {
+    const res = runCodex(dx, cap, { dryRun: true, workDir: repoDir });
+    console.log(pc.bold(`Codex plan (${cap}):`));
+    console.log(rule);
+    console.log(res.prompt);
+    console.log(rule);
+    console.log(pc.yellow(res.note));
     return;
   }
-  const res = runCodex(dx, cap, { dryRun, repoDir });
-  console.log(pc.bold(`Codex plan (${cap}):`));
-  console.log(pc.dim("────────────────────────────────────────"));
-  console.log(res.output ?? res.prompt);
-  console.log(pc.dim("────────────────────────────────────────"));
-  console.log(res.ran ? pc.green(res.note) : pc.yellow(res.note));
+
+  // Real run: work on a throwaway copy so nothing is touched until the gate passes.
+  const workDir = copyAgent(repoDir);
+  try {
+    console.log(pc.dim(`Handing ${dx.manifest.sourceFile} to Codex (working copy)…`));
+    const res = runCodex(dx, cap, { workDir, bypassSandbox: opts.bypassSandbox });
+
+    if (!res.ran) {
+      console.log(pc.yellow(res.note));
+      if (!res.lastMessage) {
+        console.log(rule);
+        console.log(res.prompt);
+        console.log(rule);
+      }
+      return;
+    }
+
+    const diff = unifiedDiff(repoDir, workDir);
+    if (diff.trim()) {
+      console.log(pc.bold("\nDiff Codex produced:"));
+      console.log(rule);
+      console.log(diff.trim());
+      console.log(rule);
+    }
+
+    // Benchmark gate.
+    const gate = runGate(dx.manifest.verify, workDir);
+    const gatePassed = gate.ran ? gate.passed : diff.trim().length > 0;
+    console.log(pc.bold("\nBenchmark gate:"));
+    for (const c of gate.checks) {
+      const sign = c.kind === "mustNotContain" ? "must not contain" : "must contain";
+      console.log(`  ${c.ok ? pc.green("✓") : pc.red("✖")} ${sign} ${pc.dim(JSON.stringify(c.needle))}`);
+    }
+    console.log(gatePassed ? pc.green(`  gate PASSED — ${gate.reason}`) : pc.red(`  gate FAILED — ${gate.reason}`));
+
+    if (gatePassed && opts.apply) {
+      applyBack(workDir, repoDir);
+      console.log(pc.green("\nMerged: change applied to the agent."));
+    } else if (gatePassed) {
+      console.log(pc.cyan("\nGate passed. Re-run with --apply to merge, or inspect the diff above."));
+    } else {
+      console.log(pc.red("\nRolled back: gate failed, the agent is untouched."));
+    }
+  } finally {
+    discard(workDir);
+  }
 }
 
 const program = new Command();
@@ -75,26 +131,24 @@ program
     );
   });
 
-program
-  .command("fix")
-  .argument("<id>", "agent id")
-  .option("--dry-run", "show the plan without applying", false)
+const capOpts = (c: import("commander").Command) =>
+  c
+    .argument("<id>", "agent id")
+    .option("--dry-run", "show the plan without running Codex", false)
+    .option("--apply", "merge the fix if the benchmark gate passes", false)
+    .option("--bypass-sandbox", "run Codex without its sandbox (use in externally-sandboxed envs)", false);
+
+capOpts(program.command("fix"))
   .description("Repair bugs with Codex (stale schemas, broken calls, retry storms)")
-  .action((id, opts) => runCapability(id, "fix", opts.dryRun));
+  .action((id, o) => runCapability(id, "fix", { dryRun: o.dryRun, apply: o.apply, bypassSandbox: o.bypassSandbox }));
 
-program
-  .command("coach")
-  .argument("<id>", "agent id")
-  .option("--dry-run", "show the plan without applying", false)
-  .description("Explain a better professional workflow and apply the trim")
-  .action((id, opts) => runCapability(id, "coach", opts.dryRun));
+capOpts(program.command("coach"))
+  .description("Refactor to a better professional workflow and explain it")
+  .action((id, o) => runCapability(id, "coach", { dryRun: o.dryRun, apply: o.apply, bypassSandbox: o.bypassSandbox }));
 
-program
-  .command("patch")
-  .argument("<id>", "agent id")
-  .option("--dry-run", "show the plan without applying", false)
+capOpts(program.command("patch"))
   .description("Close security holes (prompt injection, secret leakage)")
-  .action((id, opts) => runCapability(id, "patch", opts.dryRun));
+  .action((id, o) => runCapability(id, "patch", { dryRun: o.dryRun, apply: o.apply, bypassSandbox: o.bypassSandbox }));
 
 program
   .command("watch")

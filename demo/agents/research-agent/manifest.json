@@ -11,5 +11,9 @@
   "targets": {
     "avgPromptTokens": { "before": 3210, "goal": 1400 },
     "estMonthlyCostUsd": { "before": 612, "goal": 270 }
+  },
+  "verify": {
+    "file": "agent.ts",
+    "mustContain": ["cache"]
   }
 }

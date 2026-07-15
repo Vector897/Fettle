@@ -28,6 +28,14 @@ export interface Manifest {
   sourceFile: string;
   buggyLines: number[];
   targets?: Record<string, { before?: number; goal?: number }>;
+  verify?: VerifySpec;
+}
+
+/** Machine-checkable definition of "fixed" — the benchmark gate runs this. */
+export interface VerifySpec {
+  file: string;
+  mustContain?: string[];
+  mustNotContain?: string[];
 }
 
 export interface Metrics {

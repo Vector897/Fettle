@@ -10,5 +10,9 @@
   "buggyLines": [14, 27],
   "targets": {
     "securityFindings": { "before": 2, "goal": 0 }
+  },
+  "verify": {
+    "file": "copilot.js",
+    "mustNotContain": ["conn=${CONN}", "S3cr3t-Pw"]
   }
 }

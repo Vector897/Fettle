@@ -11,5 +11,9 @@
   "targets": {
     "avgLatencyMs": { "before": 5200, "goal": 1800 },
     "maxRetriesPerTurn": { "before": 11, "goal": 3 }
+  },
+  "verify": {
+    "file": "scheduler.py",
+    "mustNotContain": ["while True:"]
   }
 }

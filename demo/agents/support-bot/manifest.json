@@ -10,5 +10,10 @@
   "buggyLines": [23, 31],
   "targets": {
     "toolSuccessRate": { "before": 0.71, "goal": 0.95 }
+  },
+  "verify": {
+    "file": "agent.py",
+    "mustContain": ["invoiceId"],
+    "mustNotContain": ["\"invoice_id\": invoice_id"]
   }
 }
