@@ -77,7 +77,14 @@ export interface CodexResult {
   prompt: string;
   lastMessage?: string;
   raw?: string;
+  sessionId?: string;
   note: string;
+}
+
+/** Codex prints `codex resume <uuid>`; also matches a bare session id in output. */
+export function extractSessionId(text: string): string | undefined {
+  const m = text.match(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i);
+  return m?.[0];
 }
 
 /**
@@ -129,11 +136,13 @@ export function runCodex(
     /* no last-message file */
   }
 
+  const raw = (proc.stdout ?? "") + (proc.stderr ?? "");
   return {
     ran: proc.status === 0,
     prompt,
     lastMessage,
-    raw: (proc.stdout ?? "") + (proc.stderr ?? ""),
+    raw,
+    sessionId: extractSessionId(raw + (lastMessage ?? "")),
     note:
       proc.status === 0
         ? "Codex finished. Running the benchmark gate before merging."

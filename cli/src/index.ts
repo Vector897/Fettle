@@ -69,7 +69,18 @@ function runCapability(id: string, cap: Capability, opts: CapOpts) {
 
     if (!res.ran) {
       console.log(pc.yellow(res.note));
-      if (!res.lastMessage) {
+      if (res.raw && res.raw.trim()) {
+        console.log(pc.bold("\nCodex output (why it failed):"));
+        console.log(rule);
+        console.log(res.raw.trim().split(/\r?\n/).slice(-25).join("\n"));
+        console.log(rule);
+        console.log(
+          pc.dim(
+            "Tip: on Windows the native Codex sandbox can clash with AV software (e.g. 360). " +
+              "Re-run with --bypass-sandbox, or fix the sandbox. See Help in the web app.",
+          ),
+        );
+      } else {
         console.log(rule);
         console.log(res.prompt);
         console.log(rule);
@@ -77,6 +88,9 @@ function runCapability(id: string, cap: Capability, opts: CapOpts) {
       return;
     }
 
+    if (res.sessionId) {
+      console.log(pc.cyan(`Codex Session ID: ${res.sessionId}`) + pc.dim("  ← add this to README"));
+    }
     const diff = unifiedDiff(repoDir, workDir);
     if (diff.trim()) {
       console.log(pc.bold("\nDiff Codex produced:"));
