@@ -67,6 +67,11 @@ p {
   text-wrap: pretty;
 }
 
+/* Theme-aware brand wordmark. Both assets stay mounted so switching themes is instant. */
+.brand-wordmark-light { display: none; }
+:root[data-theme="light"] .brand-wordmark-dark { display: none; }
+:root[data-theme="light"] .brand-wordmark-light { display: block; }
+
 /* Motion — ease-out, enhances an already-visible default (no visibility gating). */
 @keyframes fettle-rise {
   from { opacity: 0; transform: translateY(12px); }

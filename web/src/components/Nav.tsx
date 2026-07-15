@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 
@@ -14,13 +15,25 @@ const LINKS: [string, string][] = [
 
 function Logo() {
   return (
-    <Link href="/" className="flex items-center gap-2 font-semibold tracking-tight text-fg">
-      <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden>
-        <circle cx="10" cy="10" r="9" stroke="var(--color-teal)" strokeOpacity="0.35" />
-        <path d="M10 3v14M3 10h14M5 5l10 10M15 5L5 15" stroke="var(--color-teal)" strokeWidth="1.2" strokeLinecap="round" />
-        <circle cx="10" cy="10" r="2.4" fill="var(--color-teal)" />
-      </svg>
-      Fettle
+    <Link href="/" aria-label="Fettle home" className="flex items-center">
+      <span className="relative block h-9 w-28 sm:w-32">
+        <Image
+          src="/brand/fettle-wordmark-dark.png"
+          alt=""
+          fill
+          sizes="128px"
+          loading="eager"
+          className="brand-wordmark-dark object-contain object-left"
+        />
+        <Image
+          src="/brand/fettle-wordmark-light.png"
+          alt=""
+          fill
+          sizes="128px"
+          loading="eager"
+          className="brand-wordmark-light object-contain object-left"
+        />
+      </span>
     </Link>
   );
 }

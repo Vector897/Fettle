@@ -1,9 +1,19 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./web/public/brand/fettle-wordmark-dark.png">
+    <source media="(prefers-color-scheme: light)" srcset="./web/public/brand/fettle-wordmark-light.png">
+    <img alt="Fettle" src="./web/public/brand/fettle-wordmark-light.png" width="420">
+  </picture>
+</p>
+
 # Fettle — the night shift for your team's AI agents
 
 > **Keep every agent in fine fettle.**
 > While you sleep, Fettle uses **Codex** to health-check every AI agent your team runs, diagnoses and fixes what's degrading, benchmark-gates every change, and hands you a morning report.
 
 Built for **OpenAI Build Week 2026** · Track: **Work & Productivity** · Powered by **Codex + GPT-5.6**
+
+🌐 **Live demo:** [fettle-sage.vercel.app](https://fettle-sage.vercel.app/)
 
 ---
 
