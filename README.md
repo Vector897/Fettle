@@ -71,19 +71,17 @@ Then open the dashboard and click **Run Night Shift** to watch Fettle health-che
 
 ## How Codex accelerated building Fettle
 
-> **Required for judging — do not ship without this section filled in.**
+Codex is both the **product's engine** and part of the way we built and hardened Fettle. We ran the same repair loop that users run against four deliberately unhealthy agents. Those sessions gave us real diffs to validate working-copy isolation, exposed weak benchmark criteria and transient-file noise, and proved that a failed repair is discarded rather than shipped.
 
-Codex is both the **product's engine** (it repairs the user's agents) and the **tool we built Fettle with**. Key sessions:
-
-| Dev milestone | What Codex did | Codex Session ID |
+| Build / validation milestone | What Codex did | Codex Session ID |
 |---|---|---|
-| Project scaffold | _TODO_ | `TODO` |
-| Health-check metrics engine | _TODO_ | `TODO` |
-| Codex-driven repair integration | _TODO_ | `TODO` |
-| Benchmark gate + rollback | _TODO_ | `TODO` |
-| Dashboard UI | _TODO_ | `TODO` |
+| Stale tool-schema repair | Updated the LangChain tool schema and request payloads from `invoice_id` to `invoiceId`. The gate passed; fixture trace replay moved from 10/14 to 14/14 successful calls. | `019f66f1-235e-7812-8a55-4aea689283b9` |
+| Prompt coaching | Replaced contradictory legacy instructions with a concise research brief and added a TTL source cache. Five hardened checks passed. | `019f6709-6c79-7562-a668-ddf2321b546f` |
+| Benchmark rejection / rollback | Isolated untrusted database content and removed the connection string from error logs, but left a hard-coded password in source. Fettle rejected the repair and discarded the working copy. | `019f6703-0ad5-76f1-b5eb-ac20cd175d64` |
+| Security-patch retry | Moved the database URL to `ANALYTICS_DB_URL`, serialized untrusted context as data, and sanitized error logging. The security gate then passed. | `019f6708-7719-79a3-8781-aeb62b3ad99e` |
+| Retry-storm repair | Added a three-retry limit and capped exponential backoff, replacing the unbounded zero-delay loop. | `019f670b-2626-73b1-b8fa-af79ac7edb05` |
 
-_(Session IDs are recorded per session in our handoff notes and consolidated here before submission.)_
+All runs above were executed through Fettle against throwaway working copies. The seeded unhealthy agents were left unchanged for a reproducible demo. Percentages labelled as trace replay are results over the checked-in fixture traces, not claims about live production traffic.
 
 ## Demo
 
