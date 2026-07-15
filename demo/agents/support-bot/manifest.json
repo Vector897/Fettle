@@ -15,5 +15,8 @@
     "file": "agent.py",
     "mustContain": ["invoiceId"],
     "mustNotContain": ["\"invoice_id\": invoice_id"]
+  },
+  "eval": {
+    "resolvesErrorsMatching": ["invoice_id"]
   }
 }

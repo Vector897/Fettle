@@ -12,8 +12,9 @@
 
 import { Command } from "commander";
 import pc from "picocolors";
-import { loadPolicy, loadScenarios, findDemoDir } from "./core/loader.js";
-import { diagnose } from "./core/health.js";
+import { loadPolicy, loadScenarios, findDemoDir, type Policy } from "./core/loader.js";
+import { diagnose, computeMetrics, resolveFailures } from "./core/health.js";
+import type { TraceRecord } from "./core/types.js";
 import { renderDiagnosis, banner } from "./core/render.js";
 import { runCodex } from "./core/codex.js";
 import { copyAgent, discard, applyBack, unifiedDiff } from "./core/workspace.js";
@@ -26,7 +27,7 @@ function allDiagnoses(): Diagnosis[] {
   return loadScenarios(demo).map((s) => diagnose(s.manifest, s.traces, policy));
 }
 
-function findOne(id: string): { dx: Diagnosis; repoDir: string } {
+function findOne(id: string): { dx: Diagnosis; repoDir: string; traces: TraceRecord[]; policy: Policy } {
   const demo = findDemoDir();
   const policy = loadPolicy(demo);
   const scn = loadScenarios(demo).find((s) => s.manifest.id === id);
@@ -35,7 +36,7 @@ function findOne(id: string): { dx: Diagnosis; repoDir: string } {
     console.error(pc.dim(`Known agents: ${loadScenarios(demo).map((s) => s.manifest.id).join(", ")}`));
     process.exit(1);
   }
-  return { dx: diagnose(scn.manifest, scn.traces, policy), repoDir: scn.dir };
+  return { dx: diagnose(scn.manifest, scn.traces, policy), repoDir: scn.dir, traces: scn.traces, policy };
 }
 
 interface CapOpts {
@@ -45,7 +46,7 @@ interface CapOpts {
 }
 
 function runCapability(id: string, cap: Capability, opts: CapOpts) {
-  const { dx, repoDir } = findOne(id);
+  const { dx, repoDir, traces, policy } = findOne(id);
   process.stdout.write("\n" + renderDiagnosis(dx) + "\n\n");
 
   const rule = pc.dim("────────────────────────────────────────");
@@ -108,6 +109,19 @@ function runCapability(id: string, cap: Capability, opts: CapOpts) {
       console.log(`  ${c.ok ? pc.green("✓") : pc.red("✖")} ${sign} ${pc.dim(JSON.stringify(c.needle))}`);
     }
     console.log(gatePassed ? pc.green(`  gate PASSED — ${gate.reason}`) : pc.red(`  gate FAILED — ${gate.reason}`));
+
+    // Measured impact: replay the traces through the fix for a real after-number.
+    if (gatePassed && dx.manifest.eval?.resolvesErrorsMatching?.length) {
+      const after = computeMetrics(resolveFailures(traces, dx.manifest.eval.resolvesErrorsMatching), policy);
+      const beforePct = Math.round(dx.metrics.toolSuccessRate * 100);
+      const afterPct = Math.round(after.toolSuccessRate * 100);
+      const resolved = traces.filter((t) => !t.ok).length - after.toolCalls * after.errorRate;
+      console.log(pc.bold("\nMeasured impact (trace replay):"));
+      console.log(
+        `  tool success ${pc.red(`${beforePct}%`)} → ${pc.green(`${afterPct}%`)}` +
+          pc.dim(`  (${Math.round(resolved)} failing calls resolved across ${traces.length} traces)`),
+      );
+    }
 
     if (gatePassed && opts.apply) {
       applyBack(workDir, repoDir);

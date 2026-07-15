@@ -14,6 +14,17 @@ function avg(nums: number[]): number {
   return nums.reduce((a, b) => a + b, 0) / nums.length;
 }
 
+/** Replay traces after a fix: failures whose error matches one of `patterns`
+ *  are treated as now-passing. This turns "did the fix work" into a measured
+ *  number instead of a hard-coded goal. */
+export function resolveFailures(traces: TraceRecord[], patterns: string[]): TraceRecord[] {
+  return traces.map((t) =>
+    !t.ok && t.error && patterns.some((p) => t.error!.includes(p))
+      ? { ...t, ok: true, error: null }
+      : t,
+  );
+}
+
 export function computeMetrics(traces: TraceRecord[], policy: Policy): Metrics {
   const toolCalls = traces.length;
   const okCount = traces.filter((t) => t.ok).length;

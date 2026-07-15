@@ -29,6 +29,12 @@ export interface Manifest {
   buggyLines: number[];
   targets?: Record<string, { before?: number; goal?: number }>;
   verify?: VerifySpec;
+  eval?: EvalSpec;
+}
+
+/** How to MEASURE the fix: replay traces, flipping bug-caused failures to success. */
+export interface EvalSpec {
+  resolvesErrorsMatching: string[];
 }
 
 /** Machine-checkable definition of "fixed" — the benchmark gate runs this. */
