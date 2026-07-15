@@ -14,6 +14,11 @@
   },
   "verify": {
     "file": "agent.ts",
-    "mustContain": ["cache"]
+    "mustContain": ["SOURCE_CACHE_TTL_MS", "sourceCache"],
+    "mustNotContain": [
+      "Always be formal.\nAlways be casual and fun.",
+      "9 stale few-shot examples",
+      "out.push(await fetch(url)"
+    ]
   }
 }

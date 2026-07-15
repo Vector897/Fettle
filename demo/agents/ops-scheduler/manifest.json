@@ -14,6 +14,7 @@
   },
   "verify": {
     "file": "scheduler.py",
-    "mustNotContain": ["while True:"]
+    "mustContain": ["max_retries"],
+    "mustNotContain": ["while True:", "time.sleep(0)"]
   }
 }
