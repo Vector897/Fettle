@@ -27,12 +27,9 @@ function Logo() {
 
 function ThemeToggle() {
   const [theme, setTheme] = useState<"dark" | "light">("dark");
-
   useEffect(() => {
-    const current = (document.documentElement.getAttribute("data-theme") as "dark" | "light") || "dark";
-    setTheme(current);
+    setTheme((document.documentElement.getAttribute("data-theme") as "dark" | "light") || "dark");
   }, []);
-
   function toggle() {
     const next = theme === "dark" ? "light" : "dark";
     setTheme(next);
@@ -41,7 +38,6 @@ function ThemeToggle() {
       localStorage.setItem("fettle-theme", next);
     } catch {}
   }
-
   return (
     <button
       onClick={toggle}
@@ -64,30 +60,70 @@ function ThemeToggle() {
 
 export default function Nav() {
   const pathname = usePathname();
+  const [open, setOpen] = useState(false);
+
+  // Close the mobile menu on route change.
+  useEffect(() => {
+    setOpen(false);
+  }, [pathname]);
+
+  const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
+
   return (
     <nav className="sticky top-0 z-20 border-b border-line/60 bg-ink/70 backdrop-blur-sm">
-      <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
+      <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-4 sm:px-6">
         <Logo />
+
         <div className="flex items-center gap-1 sm:gap-2">
+          {/* Desktop links */}
           <div className="hidden items-center gap-1 sm:flex">
-            {LINKS.map(([label, href]) => {
-              const active = href === "/" ? pathname === "/" : pathname.startsWith(href);
-              return (
-                <Link
-                  key={href}
-                  href={href}
-                  className={`rounded-lg px-3 py-1.5 text-sm transition-colors ${
-                    active ? "bg-panel text-fg" : "text-muted hover:text-fg"
-                  }`}
-                >
-                  {label}
-                </Link>
-              );
-            })}
+            {LINKS.map(([label, href]) => (
+              <Link
+                key={href}
+                href={href}
+                className={`rounded-lg px-3 py-1.5 text-sm transition-colors ${
+                  isActive(href) ? "bg-panel text-fg" : "text-muted hover:text-fg"
+                }`}
+              >
+                {label}
+              </Link>
+            ))}
           </div>
+
           <ThemeToggle />
+
+          {/* Mobile hamburger */}
+          <button
+            onClick={() => setOpen((v) => !v)}
+            aria-label="Menu"
+            aria-expanded={open}
+            className="flex h-8 w-8 items-center justify-center rounded-lg border border-line text-muted transition-colors hover:text-fg sm:hidden"
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+              {open ? <path d="M6 6l12 12M18 6 6 18" /> : <path d="M3 6h18M3 12h18M3 18h18" />}
+            </svg>
+          </button>
         </div>
       </div>
+
+      {/* Mobile menu panel */}
+      {open && (
+        <div className="border-t border-line/60 bg-ink/95 sm:hidden">
+          <div className="mx-auto flex max-w-6xl flex-col px-5 py-2">
+            {LINKS.map(([label, href]) => (
+              <Link
+                key={href}
+                href={href}
+                className={`rounded-lg px-3 py-2.5 text-sm transition-colors ${
+                  isActive(href) ? "text-teal" : "text-muted hover:text-fg"
+                }`}
+              >
+                {label}
+              </Link>
+            ))}
+          </div>
+        </div>
+      )}
     </nav>
   );
 }

@@ -56,15 +56,25 @@ const FAQ: { q: string; a: React.ReactNode }[] = [
 
 export default function Help() {
   return (
-    <main className="mx-auto w-full max-w-3xl px-6 py-16">
+    <main className="mx-auto w-full max-w-3xl px-5 py-12 sm:px-6 sm:py-16">
       <h1 className="text-3xl font-bold sm:text-4xl">Help &amp; FAQ</h1>
       <p className="mt-4 text-lg text-muted">Common questions, including privacy and the Windows sandbox.</p>
-      <div className="mt-10 space-y-4">
+      <div className="mt-10 space-y-3">
         {FAQ.map(({ q, a }) => (
-          <details key={q} className="group rounded-2xl border border-line bg-panel p-5 open:bg-panel-2">
-            <summary className="cursor-pointer list-none font-semibold text-fg marker:hidden">
-              <span className="text-teal">Q · </span>
-              {q}
+          <details key={q} className="group rounded-2xl border border-line bg-panel px-5 py-4 open:bg-panel-2">
+            <summary className="flex cursor-pointer list-none items-center gap-3 font-semibold text-fg marker:hidden [&::-webkit-details-marker]:hidden">
+              <span className="flex-1">
+                <span className="text-teal">Q · </span>
+                {q}
+              </span>
+              <span
+                aria-hidden
+                className="grid h-6 w-6 shrink-0 place-items-center rounded-md border border-line text-muted transition-transform duration-200 group-open:rotate-45 group-open:text-teal"
+              >
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round">
+                  <path d="M12 5v14M5 12h14" />
+                </svg>
+              </span>
             </summary>
             <p className="mt-3 text-sm leading-relaxed text-muted">{a}</p>
           </details>

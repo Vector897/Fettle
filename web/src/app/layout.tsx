@@ -14,9 +14,9 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Fettle — the night shift for your AI agents",
+  title: "Fettle — the guardian process for every AI agent",
   description:
-    "While you sleep, Fettle uses Codex to health-check every AI agent your team runs, fixes what's degrading, benchmark-gates every change, and hands you a morning report.",
+    "Fettle is lifecycle infrastructure for AI agents: it uses Codex to diagnose, fix, coach, and harden every agent you run, benchmark-gating every change so nothing silently degrades.",
 };
 
 // Runs before paint: apply the saved theme so there's no flash.
@@ -42,7 +42,7 @@ export default function RootLayout({
         <footer className="border-t border-line">
           <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-6 py-8 text-sm text-muted">
             <span>Fettle — keep every agent in fine fettle.</span>
-            <span className="font-mono">Codex + GPT-5.6 · OpenAI Build Week 2026</span>
+            <span className="font-mono">Codex + GPT-5.6</span>
           </div>
         </footer>
       </body>

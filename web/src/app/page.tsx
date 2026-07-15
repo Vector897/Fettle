@@ -1,4 +1,5 @@
 import Link from "next/link";
+import CodeBlock from "@/components/CodeBlock";
 import { getDiagnoses, CAPABILITY_LABEL, type Diagnosis } from "@/lib/fettle";
 
 function healthColor(h: number) {
@@ -16,7 +17,7 @@ function Terminal({ diagnoses }: { diagnoses: Diagnosis[] }) {
         <span className="h-2.5 w-2.5 rounded-full bg-[#ff5f57]" />
         <span className="h-2.5 w-2.5 rounded-full bg-[#febc2e]" />
         <span className="h-2.5 w-2.5 rounded-full bg-[#28c840]" />
-        <span className="ml-2 text-xs text-[#8a94ab]">fettle — night shift</span>
+        <span className="ml-2 text-xs text-[#8a94ab]">fettle — guardian</span>
       </div>
       <div className="space-y-2.5 p-4 text-[#c6cede]">
         <div className="text-[#8a94ab]">
@@ -107,7 +108,7 @@ const RUN_STEPS: [string, string, string][] = [
   ["01", "npx fettle check", "Fettle reads each agent's traces and prints a health report — success rate, prompt size, cost, security."],
   ["02", "npx fettle fix support-bot --dry-run", "See the exact plan Fettle would hand to Codex, without running anything."],
   ["03", "npx fettle fix support-bot --apply", "Codex fixes a working copy; the benchmark gate verifies it; only then is it merged."],
-  ["04", "npx fettle watch", "Arm the night shift — Fettle maintains idle agents automatically, with or without you watching."],
+  ["04", "npx fettle watch", "Arm the guardian — Fettle maintains idle agents automatically, with or without you watching."],
 ];
 
 export default function Home() {
@@ -120,19 +121,20 @@ export default function Home() {
       <section className="grid gap-10 py-16 md:grid-cols-[1.05fr_0.95fr] md:items-center md:py-20">
         <div className="rise">
           <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-line bg-panel px-3 py-1 text-xs text-muted">
-            <span className="h-1.5 w-1.5 rounded-full bg-teal pulse-dot" /> OpenAI Build Week · Work &amp; Productivity
+            <span className="h-1.5 w-1.5 rounded-full bg-teal pulse-dot" /> Agent lifecycle infrastructure
           </div>
           <h1 className="max-w-xl text-[clamp(2.25rem,5vw,3.5rem)] font-bold leading-[1.05]">
-            The night shift for your <span className="text-teal">AI agents</span>.
+            The guardian process for <span className="text-teal">every AI agent</span>.
           </h1>
           <p className="mt-6 max-w-[62ch] text-lg leading-relaxed text-muted">
-            Teams ship agents, then they rot silently — tools break, prompts bloat, bills creep. While you sleep, Fettle
-            uses <span className="text-fg">Codex</span>{" "}to health-check every agent, fix what&apos;s degrading,
-            benchmark-gate the change, and hand you a morning report.
+            Agents rot silently — tools break, prompts bloat, bills creep. Fettle is the infrastructure that runs in the
+            background and keeps every agent you ship healthy for its whole life: it uses{" "}
+            <span className="text-fg">Codex</span>{" "}to diagnose, fix, coach, and harden each one, benchmark-gating every
+            change so nothing ever silently degrades.
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-3">
             <Link href="/demo" className="rounded-xl bg-teal px-5 py-3 font-semibold text-ink transition-colors hover:bg-teal-dim">
-              See the night shift →
+              See it in action →
             </Link>
             <Link href="/download" className="rounded-xl border border-line bg-panel px-5 py-3 font-medium text-fg transition-colors hover:border-teal/40">
               Download
@@ -148,13 +150,13 @@ export default function Home() {
       <section className="py-14">
         <h2 className="text-2xl font-bold sm:text-3xl">Run it in four commands</h2>
         <p className="mt-3 max-w-[60ch] text-muted">
-          Fettle is a real CLI, not a mockup. Point it at your agents and watch the night shift work.
+          Fettle is a real CLI, not a mockup. Point it at your agents and watch the guardian work.
         </p>
         <div className="mt-8 space-y-3">
           {RUN_STEPS.map(([n, cmd, desc]) => (
-            <div key={n} className="grid items-center gap-4 rounded-2xl border border-line bg-panel p-5 md:grid-cols-[auto_minmax(0,22rem)_1fr]">
+            <div key={n} className="grid items-center gap-3 rounded-2xl border border-line bg-panel p-5 md:grid-cols-[auto_minmax(0,22rem)_1fr] md:gap-4">
               <div className="tabular-nums font-mono text-sm text-teal">{n}</div>
-              <code className="overflow-x-auto rounded-lg bg-panel-2 px-3 py-2 font-mono text-sm text-fg">{cmd}</code>
+              <CodeBlock>{cmd}</CodeBlock>
               <p className="text-sm text-muted">{desc}</p>
             </div>
           ))}

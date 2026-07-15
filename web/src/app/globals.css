@@ -39,6 +39,11 @@ html {
   scroll-behavior: smooth;
 }
 
+/* Never let a page scroll horizontally on small viewports. */
+body {
+  overflow-x: clip;
+}
+
 body {
   background: radial-gradient(1000px 560px at 82% -10%, rgba(52, 226, 196, 0.08), transparent 62%),
     radial-gradient(820px 460px at 2% 2%, rgba(139, 123, 255, 0.055), transparent 58%),

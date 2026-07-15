@@ -39,7 +39,7 @@ export default function Contact() {
         </a>
       </div>
 
-      <p className="mt-10 text-sm text-muted">Built for OpenAI Build Week 2026 · Work &amp; Productivity.</p>
+      <p className="mt-10 text-sm text-muted">Fettle — lifecycle infrastructure for AI agents. Powered by Codex + GPT-5.6.</p>
     </main>
   );
 }
