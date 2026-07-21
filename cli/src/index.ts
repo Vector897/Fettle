@@ -96,7 +96,7 @@ function runCapability(id: string, cap: Capability, opts: CapOpts) {
     }
 
     if (res.sessionId) {
-      console.log(pc.cyan(`Codex Session ID: ${res.sessionId}`) + pc.dim("  ← add this to README"));
+      console.log(pc.cyan(`Codex Session ID: ${res.sessionId}`));
     }
     cleanTransientArtifacts(workDir);
     const diff = unifiedDiff(repoDir, workDir);
