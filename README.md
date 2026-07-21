@@ -2,14 +2,16 @@
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="./web/public/brand/fettle-wordmark-dark.png">
     <source media="(prefers-color-scheme: light)" srcset="./web/public/brand/fettle-wordmark-light.png">
-    <img alt="Fettle" src="./web/public/brand/fettle-wordmark-light.png" width="420">
+    <img alt="NightFettle" src="./web/public/brand/fettle-wordmark-light.png" width="420">
   </picture>
 </p>
 
-# Fettle — the night shift for your team's AI agents
+![NightFettle demo](./Fettle.gif)
+
+# NightFettle — the night shift for your team's AI agents
 
 > **Keep every agent in fine fettle.**
-> While you sleep, Fettle uses **Codex** to health-check every AI agent your team runs, diagnoses and fixes what's degrading, benchmark-gates every change, and hands you a morning report.
+> While you sleep, NightFettle uses **Codex** to health-check every AI agent your team runs, diagnoses and fixes what's degrading, benchmark-gates every change, and hands you a morning report.
 
 Built for **OpenAI Build Week 2026** · Track: **Work & Productivity** · Powered by **Codex + GPT-5.6**
 
@@ -27,9 +29,9 @@ Every team now ships AI agents — support bots, internal copilots, workflow aut
 
 Traditional software has CI/CD, Dependabot, health checks, and alerts to catch this. **AI agents have none of it.** Teams don't need another, smarter agent — they need an ops layer that keeps the agents they already run healthy.
 
-## What Fettle does
+## What NightFettle does
 
-Fettle is the **AgentOps night shift**. When your agents go idle, it takes over:
+NightFettle is the **AgentOps night shift**. When your agents go idle, it takes over:
 
 1. **Health check** — reads each agent's traces and computes tool-success rate, prompt size, latency, cost, and error rate; flags what's wrong.
 2. **Diagnose & fix with Codex** — hands the health report and a throwaway copy of the agent source to **Codex (GPT-5.6)**, which locates the problem and produces a concrete diff.
@@ -40,17 +42,17 @@ You wake up and last night's work is already done.
 
 ## Why this, why now
 
-OpenAI's own Frontier platform proved that self-improving agents (evaluate → optimize loops) are the future — but it's enterprise-grade and closed inside one platform. **Fettle brings that capability to every developer and small team**: open-source and framework-agnostic. Any agent written with the Agents SDK, LangGraph, or your own stack can plug in.
+OpenAI's own Frontier platform proved that self-improving agents (evaluate → optimize loops) are the future — but it's enterprise-grade and closed inside one platform. **NightFettle brings that capability to every developer and small team**: open-source and framework-agnostic. Any agent written with the Agents SDK, LangGraph, or your own stack can plug in.
 
 ## How it's different
 
-| Tool | What it does | How Fettle differs |
+| Tool | What it does | How NightFettle differs |
 |---|---|---|
-| Letta (sleep-time compute) | Rewrites an agent's **memory** while idle | Fettle fixes the **code and prompts** — it edits engineering artifacts |
-| AgentOps / Langfuse / Arize | **Observe**: monitor, dashboards, alerts | Fettle doesn't just tell you it broke — **Codex fixes it** |
-| OpenAI Frontier | Enterprise, self-optimizing inside the platform | Fettle is open, framework-agnostic, for developers' own agents |
+| Letta (sleep-time compute) | Rewrites an agent's **memory** while idle | NightFettle fixes the **code and prompts** — it edits engineering artifacts |
+| AgentOps / Langfuse / Arize | **Observe**: monitor, dashboards, alerts | NightFettle doesn't just tell you it broke — **Codex fixes it** |
+| OpenAI Frontier | Enterprise, self-optimizing inside the platform | NightFettle is open, framework-agnostic, for developers' own agents |
 
-**In one line:** others monitor or tweak config — Fettle lets Codex change the code and gates every release on a benchmark.
+**In one line:** others monitor or tweak config — NightFettle lets Codex change the code and gates every release on a benchmark.
 
 ---
 
@@ -64,7 +66,7 @@ npx tsx src/index.ts check
 npx tsx src/index.ts fix support-bot
 ```
 
-The repair command edits a throwaway working copy, prints the Codex diff and Session ID, and runs the benchmark gate. Add `--apply` only when you want a passing change copied back to the demo agent. On Windows systems where local security software blocks the Codex sandbox, `--bypass-sandbox` is available; Fettle still scopes the run to its temporary copy.
+The repair command edits a throwaway working copy, prints the Codex diff and Session ID, and runs the benchmark gate. Add `--apply` only when you want a passing change copied back to the demo agent. On Windows systems where local security software blocks the Codex sandbox, `--bypass-sandbox` is available; NightFettle still scopes the run to its temporary copy.
 
 Run the dashboard separately:
 
@@ -83,19 +85,19 @@ npm run dev               # open http://localhost:3000
 
 ---
 
-## How Codex accelerated building Fettle
+## How Codex accelerated building NightFettle
 
-Codex is both the **product's engine** and part of the way we built and hardened Fettle. We ran the same repair loop that users run against four deliberately unhealthy agents. Those sessions gave us real diffs to validate working-copy isolation, exposed weak benchmark criteria and transient-file noise, and proved that a failed repair is discarded rather than shipped.
+Codex is both the **product's engine** and part of the way we built and hardened NightFettle. We ran the same repair loop that users run against four deliberately unhealthy agents. Those sessions gave us real diffs to validate working-copy isolation, exposed weak benchmark criteria and transient-file noise, and proved that a failed repair is discarded rather than shipped.
 
 | Build / validation milestone | What Codex did | Codex Session ID |
 |---|---|---|
 | Stale tool-schema repair | Updated the LangChain tool schema and request payloads from `invoice_id` to `invoiceId`. The gate passed; fixture trace replay moved from 10/14 to 14/14 successful calls. | `019f66f1-235e-7812-8a55-4aea689283b9` |
 | Prompt coaching | Replaced contradictory legacy instructions with a concise research brief and added a TTL source cache. Five hardened checks passed. | `019f6709-6c79-7562-a668-ddf2321b546f` |
-| Benchmark rejection / rollback | Isolated untrusted database content and removed the connection string from error logs, but left a hard-coded password in source. Fettle rejected the repair and discarded the working copy. | `019f6703-0ad5-76f1-b5eb-ac20cd175d64` |
+| Benchmark rejection / rollback | Isolated untrusted database content and removed the connection string from error logs, but left a hard-coded password in source. NightFettle rejected the repair and discarded the working copy. | `019f6703-0ad5-76f1-b5eb-ac20cd175d64` |
 | Security-patch retry | Moved the database URL to `ANALYTICS_DB_URL`, serialized untrusted context as data, and sanitized error logging. The security gate then passed. | `019f6708-7719-79a3-8781-aeb62b3ad99e` |
 | Retry-storm repair | Added a three-retry limit and capped exponential backoff, replacing the unbounded zero-delay loop. | `019f670b-2626-73b1-b8fa-af79ac7edb05` |
 
-All runs above were executed through Fettle against throwaway working copies. The seeded unhealthy agents were left unchanged for a reproducible demo. Percentages labelled as trace replay are results over the checked-in fixture traces, not claims about live production traffic.
+All runs above were executed through NightFettle against throwaway working copies. The seeded unhealthy agents were left unchanged for a reproducible demo. Percentages labelled as trace replay are results over the checked-in fixture traces, not claims about live production traffic.
 
 ## Demo
 
