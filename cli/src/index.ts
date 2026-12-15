@@ -5,7 +5,7 @@
 //   fettle fix   <id>       repair bugs with Codex
 //   fettle coach <id>       explain a better workflow and apply the trim
 //   fettle patch <id>       close security holes
-//   fettle watch            run automatically when agents go idle
+//   fettle watch            re-run the health check on a fixed interval
 //
 // Manual (a human runs a command) OR automatic (`watch` runs the night shift
 // on a schedule, with or without the agent knowing).
@@ -188,7 +188,7 @@ capOpts(program.command("patch"))
 program
   .command("watch")
   .option("--interval <minutes>", "how often to run the night shift", "60")
-  .description("Run automatically when agents go idle (the night shift)")
+  .description("Re-run the health check on a fixed interval (does not apply fixes)")
   .action((opts) => {
     const mins = Number(opts.interval) || 60;
     console.log(banner());

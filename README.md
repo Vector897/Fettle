@@ -101,8 +101,15 @@ All runs above were executed through NightFettle against throwaway working copie
 
 ## Demo
 
-- 📺 Demo video (<3 min): _TODO YouTube link_
-- 🖼️ Screenshots: _TODO_
+- Recording: `Fettle.gif` at the top of this README
+- Dashboard: [fettle-sage.vercel.app](https://fettle-sage.vercel.app/)
+
+## Limitations
+
+- Agents are read from `demo/agents/<id>/` (`manifest.json` + `traces.json`). To check your own agents, export their traces in that format; there is no live trace collector.
+- `watch` re-runs the health check on a fixed interval and prints a summary. It does not detect idle agents and does not run repairs; repairs run only through `fix`, `coach` and `patch`.
+- The dashboard is static and built from the files in `demo/`.
+- There are no automated tests yet.
 
 ## Deploying the web dashboard
 
